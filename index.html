@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>鸿蒙案例实践：第一个应用页面</title>
+<style>
+  body { font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; max-width: 640px; margin: 0 auto; padding: 24px 16px; color: #222; }
+  h1 { font-size: 22px; }
+  p.sub { color: #666; font-size: 14px; }
+  #search { width: 100%; box-sizing: border-box; padding: 10px; font-size: 16px; margin: 12px 0; }
+  .card { border: 1px solid #ddd; border-radius: 8px; padding: 12px 14px; margin-bottom: 10px; }
+  .card.done { background: #f0f9f0; border-color: #9ccc9c; }
+  .card h2 { font-size: 17px; margin: 0 0 4px; }
+  .card p { margin: 0; color: #555; font-size: 14px; }
+  .card label { display: block; margin-top: 8px; font-size: 14px; cursor: pointer; }
+  #progress { font-size: 14px; color: #666; }
+</style>
+</head>
+<body>
+<h1>鸿蒙案例实践</h1>
+<p class="sub">跟着成长中心鸿蒙案例做的第一个应用页面：列表渲染、搜索过滤、进度持久化。</p>
+<input id="search" type="search" placeholder="搜索案例，比如：页面、导航、存储">
+<p id="progress"></p>
+<div id="list"></div>
+<script>
+const CASES = [
+  { id: "hello", title: "Hello Harmony：第一个页面", desc: "搭建页面骨架，认识组件与布局。" },
+  { id: "nav", title: "页面导航与传参", desc: "路由跳转、页面间传递参数。" },
+  { id: "list", title: "列表渲染与懒加载", desc: "数据驱动列表，按需加载更多。" },
+  { id: "storage", title: "本地存储与状态持久化", desc: "用 Preferences 存学习进度，重启不丢。" },
+  { id: "network", title: "网络请求与数据展示", desc: "请求接口数据，渲染到页面上。" }
+];
+const KEY = "harmony-practice-done";
+const done = new Set(JSON.parse(localStorage.getItem(KEY) || "[]"));
+const listEl = document.getElementById("list");
+const progressEl = document.getElementById("progress");
+const searchEl = document.getElementById("search");
+
+function render() {
+  const q = searchEl.value.trim();
+  const shown = CASES.filter(c => !q || c.title.includes(q) || c.desc.includes(q));
+  progressEl.textContent = `已完成 ${done.size} / ${CASES.length} 个案例`;
+  listEl.innerHTML = shown.length ? "" : "<p>没有匹配的案例。</p>";
+  shown.forEach(c => {
+    const card = document.createElement("div");
+    card.className = "card" + (done.has(c.id) ? " done" : "");
+    card.innerHTML = `<h2></h2><p></p><label><input type="checkbox" ${done.has(c.id) ? "checked" : ""}> 已学完</label>`;
+    card.querySelector("h2").textContent = c.title;
+    card.querySelector("p").textContent = c.desc;
+    card.querySelector("input").addEventListener("change", e => {
+      if (e.target.checked) done.add(c.id); else done.delete(c.id);
+      localStorage.setItem(KEY, JSON.stringify([...done]));
+      render();
+    });
+    listEl.appendChild(card);
+  });
+}
+searchEl.addEventListener("input", render);
+render();
+</script>
+</body>
+</html>
